@@ -23,6 +23,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.StringReader;
+import java.net.URLDecoder;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -544,7 +545,9 @@ public class RewriteValve extends ValveBase {
                     request.getCoyoteRequest().requestURI().toChars();
                     // Decoded and normalized URI
                     // Rewriting may have denormalized the URL
-                    String urlStringDecoded = RequestUtil.normalize(urlStringRewriteEncoded);
+                    // Normalize expects decoded input, so decode first
+                    String urlStringDecoded = URLDecoder.decode(urlStringRewriteEncoded, uriCharset.name());
+                    urlStringDecoded = RequestUtil.normalize(urlStringDecoded);
                     request.getCoyoteRequest().decodedURI().setString(null);
                     chunk = request.getCoyoteRequest().decodedURI().getCharChunk();
                     chunk.recycle();
